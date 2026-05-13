@@ -1,0 +1,779 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 16px;
+    background: #F4F4F4;
+    color: #2A2828;
+    padding: 20px 16px 32px;
+    min-height: 100vh;
+  }
+  .container { max-width: 1100px; margin: 0 auto; }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 24px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid #e8e8e8;
+  }
+  .header img { height: 44px; width: auto; display: block; }
+  .header-divider { width: 1px; height: 36px; background: #d0d0d0; }
+  .header-text h1 { font-size: 20px; font-weight: 700; color: #2A2828; line-height: 1.2; }
+  .header-text p  { font-size: 13px; color: #777; margin-top: 2px; font-weight: 400; }
+
+  /* Seletor de gráficos */
+  .tipo-selector {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .tipo-btn {
+    background: white;
+    border: 2px solid #e8e8e8;
+    border-radius: 12px;
+    padding: 14px 10px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+    font-family: 'Inter', sans-serif;
+  }
+  .tipo-btn:hover { border-color: #50DEFF; transform: translateY(-2px); }
+  .tipo-btn.active { border-color: #3D6CE2; background: #eef4ff; box-shadow: 0 0 0 3px rgba(61,108,226,0.15); }
+  .tipo-btn .icon {
+    font-size: 28px;
+    margin-bottom: 6px;
+    display: block;
+  }
+  .tipo-btn .label { font-size: 14px; font-weight: 700; color: #2A2828; }
+  .tipo-btn .desc { font-size: 11px; color: #888; margin-top: 2px; }
+
+  /* Grid principal */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  @media (min-width: 900px) {
+    .grid { grid-template-columns: 1.2fr 1fr; }
+  }
+
+  /* Cards */
+  .card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.05);
+  }
+  .card h2 {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 14px;
+    color: #2A2828;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  /* SVG */
+  svg.chart { width: 100%; height: auto; max-height: 400px; display: block; }
+
+  /* Controles */
+  .controls {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+  .btn-construir {
+    flex: 1;
+    min-width: 140px;
+    padding: 11px;
+    background: #50DEFF;
+    color: #2A2828;
+    border: none;
+    border-radius: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 14px;
+    font-family: 'Inter', sans-serif;
+    letter-spacing: 0.02em;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .btn-construir:hover { background: #2ecbf0; transform: translateY(-1px); }
+  .btn-construir:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+  .btn-reset {
+    padding: 11px 14px;
+    background: #F4F4F4;
+    color: #2A2828;
+    border: 1.5px solid #e0e0e0;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 14px;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.12s;
+  }
+  .btn-reset:hover { background: #e8f8ff; border-color: #50DEFF; }
+
+  .speed-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #555;
+  }
+  .speed-control select {
+    padding: 6px 8px;
+    border: 1.5px solid #e0e0e0;
+    border-radius: 6px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    background: white;
+  }
+
+  /* Passos */
+  .step {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    background: #fafafa;
+    border-left: 3px solid #e0e0e0;
+    transition: all 0.3s;
+    opacity: 0.45;
+  }
+  .step.active {
+    background: #fff8e8;
+    border-left-color: #F79722;
+    opacity: 1;
+    transform: translateX(2px);
+  }
+  .step.done {
+    background: #f0f9ed;
+    border-left-color: #56A145;
+    opacity: 1;
+  }
+  .step-num {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #e0e0e0;
+    color: #888;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 13px;
+    transition: all 0.3s;
+  }
+  .step.active .step-num { background: #F79722; color: white; }
+  .step.done .step-num { background: #56A145; color: white; }
+  .step-content { flex: 1; min-width: 0; }
+  .step-title { font-size: 13px; font-weight: 700; color: #2A2828; margin-bottom: 2px; }
+  .step-desc { font-size: 12px; color: #666; line-height: 1.4; }
+  .step-code {
+    font-family: 'Inter', monospace;
+    font-size: 12px;
+    background: #2A2828;
+    color: #50DEFF;
+    padding: 6px 8px;
+    border-radius: 5px;
+    margin-top: 6px;
+    overflow-x: auto;
+    white-space: pre;
+    font-weight: 500;
+  }
+  .step-code .py-keyword { color: #F79722; }
+  .step-code .py-string { color: #56A145; }
+  .step-code .py-num { color: #ff9eb5; }
+
+  /* Descrição do tipo */
+  .tipo-desc-box {
+    background: #eef4ff;
+    border-left: 3px solid #3D6CE2;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    font-size: 13px;
+    color: #2952b3;
+    line-height: 1.5;
+  }
+  .tipo-desc-box strong { color: #1a3d99; }
+</style>
+
+<div class="container">
+  <header class="header">
+    <img src="image.png" alt="Start by Alura">
+    <div class="header-divider"></div>
+    <div class="header-text">
+      <h1>Simulação — Construindo gráficos com Matplotlib</h1>
+    </div>
+  </header>
+
+  <!-- Seletor de tipos -->
+  <div class="tipo-selector">
+    <button class="tipo-btn active" data-tipo="barras">
+      <span class="icon">📊</span>
+      <div class="label">Barras</div>
+      <div class="desc">Comparar categorias</div>
+    </button>
+    <button class="tipo-btn" data-tipo="linha">
+      <span class="icon">📈</span>
+      <div class="label">Linha</div>
+      <div class="desc">Evolução no tempo</div>
+    </button>
+    <button class="tipo-btn" data-tipo="pizza">
+      <span class="icon">🥧</span>
+      <div class="label">Pizza</div>
+      <div class="desc">Partes de um todo</div>
+    </button>
+    <button class="tipo-btn" data-tipo="histograma">
+      <span class="icon">📉</span>
+      <div class="label">Histograma</div>
+      <div class="desc">Distribuição</div>
+    </button>
+  </div>
+
+  <div class="tipo-desc-box" id="tipoDesc"></div>
+
+  <div class="grid">
+    <!-- Visualização -->
+    <div class="card">
+      <h2>Visualização</h2>
+      <svg id="chart" class="chart" viewBox="0 0 600 380" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="controls">
+        <button class="btn-construir" id="btnConstruir">▶ Construir gráfico</button>
+        <button class="btn-reset" id="btnReset">↺ Limpar</button>
+        <div class="speed-control">
+          <label>Velocidade:</label>
+          <select id="speedSelect">
+            <option value="1.5">Lenta</option>
+            <option value="1" selected>Normal</option>
+            <option value="0.5">Rápida</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Passos -->
+    <div class="card">
+      <h2>Passo a passo</h2>
+      <div id="stepsContainer"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ===== Paleta =====
+  const COR_PRIM   = '#3D6CE2';
+  const COR_SEC    = '#50DEFF';
+  const COR_VERDE  = '#56A145';
+  const COR_VERM   = '#CA3328';
+  const COR_LARANJA= '#F79722';
+  const COR_TEXTO  = '#2A2828';
+
+  // Cores para múltiplas categorias
+  const PALETA = ['#3D6CE2', '#56A145', '#F79722', '#CA3328', '#50DEFF', '#a855f7'];
+
+  // ===== Configuração de cada tipo de gráfico =====
+  const TIPOS = {
+    barras: {
+      titulo: 'Gráfico de Barras',
+      descricao: 'Compara <strong>quantidades entre categorias</strong>. Use quando você tem nomes (frutas, dias, pessoas) e quer ver qual tem mais ou menos.',
+      dados: {
+        categorias: ['Maçã', 'Banana', 'Uva', 'Pera', 'Manga'],
+        valores: [12, 19, 8, 15, 10]
+      },
+      passos: [
+        { titulo: 'Importar a biblioteca', desc: 'Trazemos o matplotlib pro Python.', codigo: 'import matplotlib.pyplot as plt' },
+        { titulo: 'Criar as variáveis', desc: 'Duas listas: uma com as categorias, outra com os valores.', codigo: "frutas = ['Maçã','Banana','Uva','Pera','Manga']\nvendas = [12, 19, 8, 15, 10]" },
+        { titulo: 'Desenhar os eixos', desc: 'O matplotlib cria a área do gráfico.', codigo: 'plt.figure()' },
+        { titulo: 'Plotar as barras', desc: 'Cada categoria vira uma barra.', codigo: 'plt.bar(frutas, vendas)' },
+        { titulo: 'Adicionar rótulos', desc: 'Título e nomes dos eixos para ficar claro.', codigo: "plt.xlabel('Frutas')\nplt.ylabel('Vendas')\nplt.title('Vendas por fruta')" },
+        { titulo: 'Mostrar', desc: 'Exibe o gráfico finalizado.', codigo: 'plt.show()' }
+      ]
+    },
+    linha: {
+      titulo: 'Gráfico de Linha',
+      descricao: 'Mostra <strong>evolução ao longo do tempo</strong>. Use quando você tem uma sequência (dias, meses, anos) e quer ver tendências.',
+      dados: {
+        categorias: ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'],
+        valores: [6.5, 7, 6.8, 7.2, 5.5, 8.5, 9]
+      },
+      passos: [
+        { titulo: 'Importar a biblioteca', desc: 'Trazemos o matplotlib pro Python.', codigo: 'import matplotlib.pyplot as plt' },
+        { titulo: 'Criar as variáveis', desc: 'Duas listas: uma com os dias, outra com as horas de sono.', codigo: "dias = ['Seg','Ter','Qua','Qui','Sex','Sáb','Dom']\nsono = [6.5, 7, 6.8, 7.2, 5.5, 8.5, 9]" },
+        { titulo: 'Desenhar os eixos', desc: 'Área do gráfico vazia.', codigo: 'plt.figure()' },
+        { titulo: 'Plotar os pontos', desc: 'Cada dia vira um ponto na altura do valor.', codigo: 'plt.plot(dias, sono, marker="o")' },
+        { titulo: 'Conectar com linha', desc: 'A linha entre pontos mostra a tendência.', codigo: '# A linha aparece automaticamente\n# com plt.plot()' },
+        { titulo: 'Adicionar rótulos', desc: 'Título e nomes dos eixos.', codigo: "plt.xlabel('Dia')\nplt.ylabel('Horas de sono')\nplt.title('Sono na semana')" },
+        { titulo: 'Mostrar', desc: 'Exibe o gráfico finalizado.', codigo: 'plt.show()' }
+      ]
+    },
+    pizza: {
+      titulo: 'Gráfico de Pizza',
+      descricao: 'Mostra <strong>partes de um todo</strong>. Use quando os valores somam 100% e você quer ver a proporção de cada categoria.',
+      dados: {
+        categorias: ['Sono', 'Escola', 'Tela', 'Atividade', 'Outros'],
+        valores: [8, 6, 4, 1, 5]
+      },
+      passos: [
+        { titulo: 'Importar a biblioteca', desc: 'Trazemos o matplotlib pro Python.', codigo: 'import matplotlib.pyplot as plt' },
+        { titulo: 'Criar as variáveis', desc: 'Duas listas: uma com as atividades, outra com as horas de cada uma.', codigo: "atividades = ['Sono','Escola','Tela','Atividade','Outros']\nhoras = [8, 6, 4, 1, 5]" },
+        { titulo: 'Desenhar os eixos', desc: 'Área do gráfico (que vai virar um círculo).', codigo: 'plt.figure()' },
+        { titulo: 'Calcular as fatias', desc: 'Cada valor vira uma fatia proporcional ao todo.', codigo: '# 8h em 24h = 33% do círculo\n# 6h em 24h = 25%, e assim por diante' },
+        { titulo: 'Desenhar as fatias', desc: 'Uma de cada vez, no sentido anti-horário.', codigo: "plt.pie(horas, labels=atividades, autopct='%1.1f%%')" },
+        { titulo: 'Adicionar título', desc: 'Pra dizer do que é o gráfico.', codigo: "plt.title('Meu dia em horas')" },
+        { titulo: 'Mostrar', desc: 'Exibe o gráfico finalizado.', codigo: 'plt.show()' }
+      ]
+    },
+    histograma: {
+      titulo: 'Histograma',
+      descricao: 'Mostra <strong>como os dados se distribuem</strong>. Use para ver onde os valores se concentram (ex.: a maioria dorme entre 6 e 8 horas).',
+      dados: {
+        valores: [5.5, 6, 6.5, 7, 7, 7.5, 6, 6.5, 7, 8, 7.5, 6.5, 7, 7.5, 8, 6, 5.5, 8.5, 7, 6.5, 7.5, 7, 6, 8, 7.5, 6.5, 7, 7.5, 6.5, 7]
+      },
+      passos: [
+        { titulo: 'Importar a biblioteca', desc: 'Trazemos o matplotlib pro Python.', codigo: 'import matplotlib.pyplot as plt' },
+        { titulo: 'Criar a variável', desc: 'Uma lista com todos os valores observados (histograma usa uma lista só).', codigo: 'horas_sono = [5.5, 6, 6.5, 7, 7,\n              7.5, 6, 6.5, 7, 8, ...]' },
+        { titulo: 'Desenhar os eixos', desc: 'Área do gráfico vazia.', codigo: 'plt.figure()' },
+        { titulo: 'Criar as caixas (bins)', desc: 'Dividimos os valores em faixas. Ex: 5-5,5h, 5,5-6h, etc.', codigo: '# matplotlib decide automaticamente\n# bins=8 cria 8 faixas' },
+        { titulo: 'Empilhar valores', desc: 'Cada valor cai na sua faixa, formando uma barra.', codigo: 'plt.hist(horas_sono, bins=8)' },
+        { titulo: 'Adicionar rótulos', desc: 'Título e nomes dos eixos.', codigo: "plt.xlabel('Horas de sono')\nplt.ylabel('Quantidade')\nplt.title('Sono da turma')" },
+        { titulo: 'Mostrar', desc: 'Exibe o gráfico finalizado.', codigo: 'plt.show()' }
+      ]
+    }
+  };
+
+  // ===== Estado =====
+  let tipoAtual = 'barras';
+  let passoAtual = -1;
+  let animandoTimers = [];
+  let speedFactor = 1;
+
+  // ===== SVG dimensions =====
+  const SW = 600, SH = 380;
+  const PAD = { top: 40, right: 30, bottom: 60, left: 60 };
+  const GW = SW - PAD.left - PAD.right;
+  const GH = SH - PAD.top - PAD.bottom;
+
+  // ===== Helpers de renderização =====
+  function escSVG(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+
+  function colorirCodigo(s) {
+    return escSVG(s);
+  }
+
+  // ===== Render dos passos =====
+  function renderSteps() {
+    const steps = TIPOS[tipoAtual].passos;
+    const html = steps.map((s, i) => {
+      let cls = 'step';
+      const isLast = i === steps.length - 1;
+      if (i === passoAtual && !isLast) cls += ' active';
+      if (i < passoAtual || (i === passoAtual && isLast)) cls += ' done';
+      const codigo = s.codigo ? `<div class="step-code">${colorirCodigo(s.codigo)}</div>` : '';
+      return `
+        <div class="${cls}">
+          <div class="step-num">${i + 1}</div>
+          <div class="step-content">
+            <div class="step-title">${s.titulo}</div>
+            <div class="step-desc">${s.desc}</div>
+            ${codigo}
+          </div>
+        </div>
+      `;
+    }).join('');
+    document.getElementById('stepsContainer').innerHTML = html;
+  }
+
+  function renderTipoDesc() {
+    const t = TIPOS[tipoAtual];
+    document.getElementById('tipoDesc').innerHTML = `<strong>${t.titulo}</strong> — ${t.descricao}`;
+  }
+
+  // ===== Render do gráfico (até o passo atual) =====
+  function renderChart() {
+    let svg = '';
+
+    if (tipoAtual === 'barras') {
+      svg = renderBarras(passoAtual);
+    } else if (tipoAtual === 'linha') {
+      svg = renderLinha(passoAtual);
+    } else if (tipoAtual === 'pizza') {
+      svg = renderPizza(passoAtual);
+    } else if (tipoAtual === 'histograma') {
+      svg = renderHistograma(passoAtual);
+    }
+
+    document.getElementById('chart').innerHTML = svg;
+  }
+
+  // --- BARRAS ---
+  function renderBarras(passo) {
+    const { categorias, valores } = TIPOS.barras.dados;
+    const maxVal = Math.max(...valores) * 1.15;
+    let svg = '';
+
+    // Passo 2: dados (mostrar lista)
+    if (passo === 1) {
+      svg += `<g><text x="${SW/2}" y="${SH/2 - 20}" font-family="Inter,sans-serif" font-size="14" fill="${COR_TEXTO}" text-anchor="middle" font-weight="600">Dados carregados:</text>`;
+      categorias.forEach((c, i) => {
+        const y = SH/2 + 5 + i * 18;
+        svg += `<text x="${SW/2}" y="${y}" font-family="Inter,monospace" font-size="13" fill="${COR_PRIM}" text-anchor="middle">${c}: ${valores[i]}</text>`;
+      });
+      svg += `</g>`;
+      return svg;
+    }
+
+    // Passo 3+: eixos
+    if (passo >= 2) {
+      // Eixo Y
+      svg += `<line x1="${PAD.left}" y1="${PAD.top}" x2="${PAD.left}" y2="${PAD.top + GH}" stroke="${COR_TEXTO}" stroke-width="1.5"/>`;
+      // Eixo X
+      svg += `<line x1="${PAD.left}" y1="${PAD.top + GH}" x2="${PAD.left + GW}" y2="${PAD.top + GH}" stroke="${COR_TEXTO}" stroke-width="1.5"/>`;
+
+      // Ticks Y
+      for (let i = 0; i <= 4; i++) {
+        const v = (maxVal * i / 4);
+        const y = PAD.top + GH - (v / maxVal) * GH;
+        svg += `<line x1="${PAD.left - 4}" y1="${y}" x2="${PAD.left}" y2="${y}" stroke="${COR_TEXTO}"/>`;
+        svg += `<text x="${PAD.left - 8}" y="${y + 4}" font-family="Inter,sans-serif" font-size="11" fill="#666" text-anchor="end">${v.toFixed(0)}</text>`;
+      }
+    }
+
+    // Passo 4+: barras (animadas)
+    if (passo >= 3) {
+      const barW = GW / categorias.length * 0.65;
+      const gap = GW / categorias.length;
+      categorias.forEach((c, i) => {
+        const cx = PAD.left + gap * (i + 0.5);
+        const v = valores[i];
+        const bh = (v / maxVal) * GH;
+        const x = cx - barW / 2;
+        const y = PAD.top + GH - bh;
+        svg += `<rect x="${x}" y="${y}" width="${barW}" height="${bh}" fill="${PALETA[i % PALETA.length]}" rx="2">
+          <animate attributeName="height" from="0" to="${bh}" dur="0.5s" begin="${i * 0.1}s" fill="freeze"/>
+          <animate attributeName="y" from="${PAD.top + GH}" to="${y}" dur="0.5s" begin="${i * 0.1}s" fill="freeze"/>
+        </rect>`;
+        // Rótulos das categorias no eixo X
+        svg += `<text x="${cx}" y="${PAD.top + GH + 16}" font-family="Inter,sans-serif" font-size="12" fill="#666" text-anchor="middle">${c}</text>`;
+      });
+    }
+
+    // Passo 5+: títulos
+    if (passo >= 4) {
+      svg += `<text x="${SW/2}" y="20" font-family="Inter,sans-serif" font-size="14" fill="${COR_TEXTO}" text-anchor="middle" font-weight="700">Vendas por fruta</text>`;
+      svg += `<text x="${SW/2}" y="${SH - 8}" font-family="Inter,sans-serif" font-size="12" fill="#666" text-anchor="middle" font-weight="500">Frutas</text>`;
+      svg += `<text x="20" y="${PAD.top + GH/2}" font-family="Inter,sans-serif" font-size="12" fill="#666" text-anchor="middle" font-weight="500" transform="rotate(-90 20 ${PAD.top + GH/2})">Vendas</text>`;
+    }
+
+    return svg;
+  }
+
+  // --- LINHA ---
+  function renderLinha(passo) {
+    const { categorias, valores } = TIPOS.linha.dados;
+    const maxVal = Math.max(...valores) * 1.15;
+    const minVal = Math.min(...valores) * 0.85;
+    let svg = '';
+
+    if (passo === 1) {
+      svg += `<g><text x="${SW/2}" y="${SH/2 - 30}" font-family="Inter,sans-serif" font-size="14" fill="${COR_TEXTO}" text-anchor="middle" font-weight="600">Dados carregados:</text>`;
+      categorias.forEach((c, i) => {
+        const y = SH/2 - 10 + i * 18;
+        svg += `<text x="${SW/2}" y="${y}" font-family="Inter,monospace" font-size="13" fill="${COR_PRIM}" text-anchor="middle">${c}: ${valores[i]}h</text>`;
+      });
+      svg += `</g>`;
+      return svg;
+    }
+
+    if (passo >= 2) {
+      svg += `<line x1="${PAD.left}" y1="${PAD.top}" x2="${PAD.left}" y2="${PAD.top + GH}" stroke="${COR_TEXTO}" stroke-width="1.5"/>`;
+      svg += `<line x1="${PAD.left}" y1="${PAD.top + GH}" x2="${PAD.left + GW}" y2="${PAD.top + GH}" stroke="${COR_TEXTO}" stroke-width="1.5"/>`;
+
+      // Grade leve
+      for (let i = 0; i <= 4; i++) {
+        const v = minVal + (maxVal - minVal) * i / 4;
+        const y = PAD.top + GH - ((v - minVal) / (maxVal - minVal)) * GH;
+        svg += `<line x1="${PAD.left}" y1="${y}" x2="${PAD.left + GW}" y2="${y}" stroke="#eee" stroke-dasharray="2,3"/>`;
+        svg += `<text x="${PAD.left - 8}" y="${y + 4}" font-family="Inter,sans-serif" font-size="11" fill="#666" text-anchor="end">${v.toFixed(1)}</text>`;
+      }
+    }
+
+    // Pontos
+    if (passo >= 3) {
+      const dx = GW / (categorias.length - 1);
+      const pontos = categorias.map((c, i) => {
+        const x = PAD.left + dx * i;
+        const y = PAD.top + GH - ((valores[i] - minVal) / (maxVal - minVal)) * GH;
+        return { x, y, label: c, val: valores[i] };
+      });
+
+      // Linha (passo 4+)
+      if (passo >= 4) {
+        const path = pontos.map((p, i) => (i === 0 ? 'M' : 'L') + p.x + ',' + p.y).join(' ');
+        // Comprimento aproximado da linha pra usar no stroke-dasharray (animação)
+        svg += `<path d="${path}" fill="none" stroke="${COR_PRIM}" stroke-width="2.5">
+          <animate attributeName="stroke-dasharray" from="0,2000" to="2000,0" dur="0.8s" fill="freeze"/>
+        </path>`;
+      }
+
+      // Pontos
+      pontos.forEach((p, i) => {
+        svg += `<circle cx="${p.x}" cy="${p.y}" r="0" fill="${COR_PRIM}" stroke="white" stroke-width="2">
+          <animate attributeName="r" from="0" to="6" dur="0.3s" begin="${i * 0.12}s" fill="freeze"/>
+        </circle>`;
+        svg += `<text x="${p.x}" y="${PAD.top + GH + 16}" font-family="Inter,sans-serif" font-size="12" fill="#666" text-anchor="middle">${p.label}</text>`;
+      });
+    }
+
+    if (passo >= 5) {
+      svg += `<text x="${SW/2}" y="20" font-family="Inter,sans-serif" font-size="14" fill="${COR_TEXTO}" text-anchor="middle" font-weight="700">Sono na semana</text>`;
+      svg += `<text x="${SW/2}" y="${SH - 8}" font-family="Inter,sans-serif" font-size="12" fill="#666" text-anchor="middle" font-weight="500">Dia</text>`;
+      svg += `<text x="20" y="${PAD.top + GH/2}" font-family="Inter,sans-serif" font-size="12" fill="#666" text-anchor="middle" font-weight="500" transform="rotate(-90 20 ${PAD.top + GH/2})">Horas de sono</text>`;
+    }
+
+    return svg;
+  }
+
+  // --- PIZZA ---
+  function renderPizza(passo) {
+    const { categorias, valores } = TIPOS.pizza.dados;
+    const total = valores.reduce((a, b) => a + b, 0);
+    const cx = SW / 2, cy = SH / 2 + 10, r = 110;
+    let svg = '';
+
+    if (passo === 1) {
+      svg += `<g><text x="${SW/2}" y="${SH/2 - 40}" font-family="Inter,sans-serif" font-size="14" fill="${COR_TEXTO}" text-anchor="middle" font-weight="600">Dados carregados (total: ${total}h):</text>`;
+      categorias.forEach((c, i) => {
+        const y = SH/2 - 15 + i * 18;
+        const pct = (valores[i] / total * 100).toFixed(1);
+        svg += `<text x="${SW/2}" y="${y}" font-family="Inter,monospace" font-size="13" fill="${PALETA[i % PALETA.length]}" text-anchor="middle">${c}: ${valores[i]}h (${pct}%)</text>`;
+      });
+      svg += `</g>`;
+      return svg;
+    }
+
+    // Passo 3 (eixos)
+    if (passo === 2) {
+      svg += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#ddd" stroke-width="1.5" stroke-dasharray="4,4"/>`;
+    }
+
+    // Passo 4+ (calcular fatias - mostrar como porcentagem)
+    if (passo === 3) {
+      svg += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#ddd" stroke-width="1.5" stroke-dasharray="4,4"/>`;
+      // Mostrar cálculos sobrepostos
+      let yT = cy - 50;
+      categorias.slice(0, 3).forEach((c, i) => {
+        const pct = (valores[i] / total * 100).toFixed(0);
+        svg += `<text x="${cx}" y="${yT + i * 22}" font-family="Inter,monospace" font-size="13" fill="${PALETA[i % PALETA.length]}" text-anchor="middle" font-weight="600">${valores[i]}h ÷ ${total}h = ${pct}%</text>`;
+      });
+    }
+
+    // Passo 5+ (desenhar fatias)
+    if (passo >= 4) {
+      let anguloAcum = -Math.PI / 2; // começa no topo
+      categorias.forEach((c, i) => {
+        const fracao = valores[i] / total;
+        const anguloFinal = anguloAcum + fracao * 2 * Math.PI;
+        const x1 = cx + r * Math.cos(anguloAcum);
+        const y1 = cy + r * Math.sin(anguloAcum);
+        const x2 = cx + r * Math.cos(anguloFinal);
+        const y2 = cy + r * Math.sin(anguloFinal);
+        const largeArc = fracao > 0.5 ? 1 : 0;
+        const path = `M ${cx},${cy} L ${x1},${y1} A ${r},${r} 0 ${largeArc} 1 ${x2},${y2} Z`;
+        svg += `<path d="${path}" fill="${PALETA[i % PALETA.length]}" opacity="0">
+          <animate attributeName="opacity" from="0" to="1" dur="0.4s" begin="${i * 0.25}s" fill="freeze"/>
+        </path>`;
+
+        // Rótulo no centro da fatia
+        const meio = (anguloAcum + anguloFinal) / 2;
+        const lx = cx + r * 0.65 * Math.cos(meio);
+        const ly = cy + r * 0.65 * Math.sin(meio);
+        const pct = (fracao * 100).toFixed(0);
+        svg += `<text x="${lx}" y="${ly}" font-family="Inter,sans-serif" font-size="13" fill="white" text-anchor="middle" font-weight="700" opacity="0">
+          ${pct}%
+          <animate attributeName="opacity" from="0" to="1" dur="0.3s" begin="${(i * 0.25) + 0.3}s" fill="freeze"/>
+        </text>`;
+
+        // Legenda externa
+        const llx = cx + (r + 15) * Math.cos(meio);
+        const lly = cy + (r + 15) * Math.sin(meio);
+        const anchor = llx > cx ? 'start' : 'end';
+        svg += `<text x="${llx}" y="${lly}" font-family="Inter,sans-serif" font-size="12" fill="${COR_TEXTO}" text-anchor="${anchor}" font-weight="600" opacity="0">
+          ${c}
+          <animate attributeName="opacity" from="0" to="1" dur="0.3s" begin="${(i * 0.25) + 0.3}s" fill="freeze"/>
+        </text>`;
+
+        anguloAcum = anguloFinal;
+      });
+    }
+
+    if (passo >= 5) {
+      svg += `<text x="${SW/2}" y="22" font-family="Inter,sans-serif" font-size="14" fill="${COR_TEXTO}" text-anchor="middle" font-weight="700">Meu dia em horas</text>`;
+    }
+
+    return svg;
+  }
+
+  // --- HISTOGRAMA ---
+  function renderHistograma(passo) {
+    const { valores } = TIPOS.histograma.dados;
+    const N_BINS = 8;
+    const minV = 5, maxV = 9;
+    const binW = (maxV - minV) / N_BINS;
+    const bins = new Array(N_BINS).fill(0);
+    valores.forEach(v => {
+      const idx = Math.min(N_BINS - 1, Math.max(0, Math.floor((v - minV) / binW)));
+      bins[idx]++;
+    });
+    const maxFreq = Math.max(...bins) * 1.15;
+    let svg = '';
+
+    if (passo === 1) {
+      svg += `<g><text x="${SW/2}" y="${SH/2 - 30}" font-family="Inter,sans-serif" font-size="14" fill="${COR_TEXTO}" text-anchor="middle" font-weight="600">Dados coletados (${valores.length} valores):</text>`;
+      const linhas = [
+        valores.slice(0, 10).join(', '),
+        valores.slice(10, 20).join(', '),
+        valores.slice(20, 30).join(', ')
+      ];
+      linhas.forEach((l, i) => {
+        svg += `<text x="${SW/2}" y="${SH/2 - 5 + i * 18}" font-family="Inter,monospace" font-size="12" fill="${COR_PRIM}" text-anchor="middle">${l}</text>`;
+      });
+      svg += `</g>`;
+      return svg;
+    }
+
+    // Eixos
+    if (passo >= 2) {
+      svg += `<line x1="${PAD.left}" y1="${PAD.top}" x2="${PAD.left}" y2="${PAD.top + GH}" stroke="${COR_TEXTO}" stroke-width="1.5"/>`;
+      svg += `<line x1="${PAD.left}" y1="${PAD.top + GH}" x2="${PAD.left + GW}" y2="${PAD.top + GH}" stroke="${COR_TEXTO}" stroke-width="1.5"/>`;
+
+      for (let i = 0; i <= 4; i++) {
+        const v = maxFreq * i / 4;
+        const y = PAD.top + GH - (v / maxFreq) * GH;
+        svg += `<text x="${PAD.left - 8}" y="${y + 4}" font-family="Inter,sans-serif" font-size="11" fill="#666" text-anchor="end">${v.toFixed(0)}</text>`;
+      }
+    }
+
+    // Passo 4: mostrar as caixas (vazias)
+    if (passo === 3) {
+      const bw = GW / N_BINS;
+      for (let i = 0; i < N_BINS; i++) {
+        const x = PAD.left + i * bw;
+        svg += `<rect x="${x}" y="${PAD.top}" width="${bw - 1}" height="${GH}" fill="none" stroke="${COR_PRIM}" stroke-width="1.5" stroke-dasharray="4,3" opacity="0.5"/>`;
+        // rótulo da faixa
+        const v = minV + i * binW;
+        svg += `<text x="${x + bw/2}" y="${PAD.top + GH + 16}" font-family="Inter,sans-serif" font-size="10" fill="#888" text-anchor="middle">${v.toFixed(1)}</text>`;
+      }
+      // último tick
+      svg += `<text x="${PAD.left + GW}" y="${PAD.top + GH + 16}" font-family="Inter,sans-serif" font-size="10" fill="#888" text-anchor="middle">${maxV.toFixed(1)}</text>`;
+    }
+
+    // Passo 5+: empilhar valores nas caixas
+    if (passo >= 4) {
+      const bw = GW / N_BINS;
+      bins.forEach((c, i) => {
+        if (c === 0) return;
+        const x = PAD.left + i * bw;
+        const bh = (c / maxFreq) * GH;
+        const y = PAD.top + GH - bh;
+        svg += `<rect x="${x}" y="${y}" width="${bw - 1}" height="${bh}" fill="${COR_PRIM}" opacity="0.85">
+          <animate attributeName="height" from="0" to="${bh}" dur="0.4s" begin="${i * 0.08}s" fill="freeze"/>
+          <animate attributeName="y" from="${PAD.top + GH}" to="${y}" dur="0.4s" begin="${i * 0.08}s" fill="freeze"/>
+        </rect>`;
+
+        // rótulo da faixa
+        const v = minV + i * binW;
+        svg += `<text x="${x + bw/2}" y="${PAD.top + GH + 16}" font-family="Inter,sans-serif" font-size="10" fill="#888" text-anchor="middle">${v.toFixed(1)}</text>`;
+      });
+      svg += `<text x="${PAD.left + GW}" y="${PAD.top + GH + 16}" font-family="Inter,sans-serif" font-size="10" fill="#888" text-anchor="middle">${maxV.toFixed(1)}</text>`;
+    }
+
+    if (passo >= 5) {
+      svg += `<text x="${SW/2}" y="20" font-family="Inter,sans-serif" font-size="14" fill="${COR_TEXTO}" text-anchor="middle" font-weight="700">Sono da turma</text>`;
+      svg += `<text x="${SW/2}" y="${SH - 8}" font-family="Inter,sans-serif" font-size="12" fill="#666" text-anchor="middle" font-weight="500">Horas de sono</text>`;
+      svg += `<text x="20" y="${PAD.top + GH/2}" font-family="Inter,sans-serif" font-size="12" fill="#666" text-anchor="middle" font-weight="500" transform="rotate(-90 20 ${PAD.top + GH/2})">Quantidade</text>`;
+    }
+
+    return svg;
+  }
+
+  // ===== Animação =====
+  function limparTimers() {
+    animandoTimers.forEach(t => clearTimeout(t));
+    animandoTimers = [];
+  }
+
+  function construir() {
+    limparTimers();
+    passoAtual = -1;
+    renderSteps();
+    renderChart();
+
+    const passos = TIPOS[tipoAtual].passos;
+    const intervalo = 1100 * speedFactor;
+
+    document.getElementById('btnConstruir').disabled = true;
+
+    passos.forEach((_, i) => {
+      const t = setTimeout(() => {
+        passoAtual = i;
+        renderSteps();
+        renderChart();
+        if (i === passos.length - 1) {
+          document.getElementById('btnConstruir').disabled = false;
+        }
+        // Auto-scroll do passo atual
+        const stepEls = document.querySelectorAll('#stepsContainer .step');
+        if (stepEls[i]) {
+          stepEls[i].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }, i * intervalo);
+      animandoTimers.push(t);
+    });
+  }
+
+  function reset() {
+    limparTimers();
+    passoAtual = -1;
+    document.getElementById('btnConstruir').disabled = false;
+    renderSteps();
+    renderChart();
+  }
+
+  // ===== Eventos =====
+  document.querySelectorAll('.tipo-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tipo-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      tipoAtual = btn.dataset.tipo;
+      reset();
+      renderTipoDesc();
+    });
+  });
+
+  document.getElementById('btnConstruir').addEventListener('click', construir);
+  document.getElementById('btnReset').addEventListener('click', reset);
+  document.getElementById('speedSelect').addEventListener('change', e => {
+    speedFactor = parseFloat(e.target.value);
+  });
+
+  // Inicialização
+  renderTipoDesc();
+  renderSteps();
+  renderChart();
+</script>
